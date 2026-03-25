@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bus Reservation System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ─── HEADER ─────────────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🚌</div>
+      BusRoute
+    </div>
+    <div class="header-badge">RESERVATION SYSTEM</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ─── STATS BAR ───────────────────────────────────────── -->
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-card">
+      <div class="stat-icon blue">🎫</div>
+      <div>
+        <div class="stat-label">Total Tickets</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">💰</div>
+      <div>
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" id="statRevenue">₹0</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange">💺</div>
+      <div>
+        <div class="stat-label">Seats Booked</div>
+        <div class="stat-value" id="statSeats">0 / 120</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── NAV TABS ────────────────────────────────────────── -->
+  <div class="nav-tabs">
+    <button class="tab-btn active"  onclick="switchTab('routes')">🗺️ Routes</button>
+    <button class="tab-btn"         onclick="switchTab('book')">➕ Book</button>
+    <button class="tab-btn"         onclick="switchTab('search')">🔍 Search</button>
+    <button class="tab-btn"         onclick="switchTab('cancel')">❌ Cancel</button>
+    <button class="tab-btn"         onclick="switchTab('seats')">💺 Seats</button>
+    <button class="tab-btn"         onclick="switchTab('report')">📊 Report</button>
+  </div>
+
+  <!-- ─── ROUTES PANEL ────────────────────────────────────── -->
+  <div id="panel-routes" class="panel active">
+    <div class="card">
+      <div class="card-title"><div class="icon">🗺️</div>Available Routes</div>
+      <div class="routes-grid" id="routesGrid"></div>
+    </div>
+  </div>
+
+  <!-- ─── BOOK PANEL ──────────────────────────────────────── -->
+  <div id="panel-book" class="panel">
+    <div class="card">
+      <div class="card-title"><div class="icon">➕</div>Book a Ticket</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Passenger Name</label>
+          <input type="text" id="bookName" placeholder="Enter full name">
+        </div>
+        <div class="form-group">
+          <label>Select Route</label>
+          <select id="bookRoute" onchange="updateFarePreview()">
+            <option value="">-- Choose Route --</option>
+            <option value="1">1. Chennai to Bangalore</option>
+            <option value="2">2. Chennai to Hyderabad</option>
+            <option value="3">3. Chennai to Coimbatore</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Seat Number (1–40)</label>
+          <input type="number" id="bookSeat" min="1" max="40" placeholder="e.g. 12">
+        </div>
+        <div class="form-group">
+          <label>Fare Preview</label>
+          <input type="text" id="farePreview" class="fare-readonly" readonly placeholder="Select route first">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="bookTicket()">🎫 Book Ticket</button>
+      <div id="bookMsg"></div>
+    </div>
+  </div>
+
+  <!-- ─── SEARCH PANEL ────────────────────────────────────── -->
+  <div id="panel-search" class="panel">
+    <div class="card">
+      <div class="card-title"><div class="icon">🔍</div>Search Ticket</div>
+      <div class="form-group" style="max-width:320px;">
+        <label>Ticket ID</label>
+        <input type="number" id="searchID" placeholder="e.g. 1001">
+      </div>
+      <button class="btn btn-primary" onclick="searchTicket()">🔍 Search</button>
+      <div id="searchResult"></div>
+    </div>
+  </div>
+
+  <!-- ─── CANCEL PANEL ────────────────────────────────────── -->
+  <div id="panel-cancel" class="panel">
+    <div class="card">
+      <div class="card-title"><div class="icon">❌</div>Cancel Ticket</div>
+      <div class="form-group" style="max-width:320px;">
+        <label>Ticket ID to Cancel</label>
+        <input type="number" id="cancelID" placeholder="e.g. 1001">
+      </div>
+      <button class="btn btn-danger" onclick="cancelTicket()">❌ Cancel Ticket</button>
+      <div id="cancelMsg"></div>
+    </div>
+  </div>
+
+  <!-- ─── SEATS PANEL ─────────────────────────────────────── -->
+  <div id="panel-seats" class="panel">
+    <div class="card">
+      <div class="card-title"><div class="icon">💺</div>Seat Availability</div>
+      <div style="display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap; margin-bottom:1.4rem;">
+        <div class="form-group" style="margin-bottom:0; flex:1; min-width:200px;">
+          <label>Select Route</label>
+          <select id="seatsRoute">
+            <option value="">-- Choose Route --</option>
+            <option value="1">1. Chennai to Bangalore</option>
+            <option value="2">2. Chennai to Hyderabad</option>
+            <option value="3">3. Chennai to Coimbatore</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="showSeats()">View Seats</button>
+      </div>
+      <div id="seatsDisplay"></div>
+    </div>
+  </div>
+
+  <!-- ─── REPORT PANEL ────────────────────────────────────── -->
+  <div id="panel-report" class="panel">
+    <div class="card">
+      <div class="card-title"><div class="icon">📊</div>Daily Report</div>
+      <button class="btn btn-success" onclick="generateReport()" style="margin-bottom:1.4rem;">🔄 Refresh Report</button>
+      <div id="reportContent"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ─── FOOTER ──────────────────────────────────────────────── -->
+<footer>BusRoute Reservation System &bull; All 3 routes &bull; 40 seats per bus</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
